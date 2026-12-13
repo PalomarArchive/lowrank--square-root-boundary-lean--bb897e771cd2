@@ -16,12 +16,14 @@ For $n$ Hermitian matrices $0\preceq M_i\preceq I$, set $A_i=I-\eta M_i$ and $G=
 
 The finite obstruction comes from a two-coordinate recurrence. For $\beta=\eta/(2-\eta)$, the normalized shuffled mean has Rayleigh quotient $\operatorname{Re}(1+i\beta/\sqrt{n-1})^m$ on the simplex axis. At a half-turn its value is $-\sec^m(\pi/m)$. The earlier crossing gives a smaller upper bound for finite $m$. Determining the optimal universal full-pass asymptotic constant remains an open mathematical question in the source.
 
-The manuscript also proves the comparison for $\eta\leq\sqrt n/(3m+\sqrt n)$ by controlling higher-order terms relative to a quadratic energy. That general sufficient bound, and hence the two-sided order theorem, remain to be formalized for arbitrary $m$. The repository treats the deterministic finite-matrix comparison.
+The manuscript also proves the comparison for $\eta\leq\sqrt n/(3m+\sqrt n)$ by controlling higher-order terms relative to a quadratic energy. That general sufficient bound, and hence the two-sided order theorem, remain to be formalized for arbitrary $m$. Lean verifies the signed permutation expansion, singleton cancellation, the quadratic energy estimates of Lemma 2.2, and the final normalization at that exact learning rate. The outstanding step is to bound the higher-order remainder by the concrete quadratic energy for every pass length.
 
 ## Proof files
 
 - [SamplingMeans.lean](SamplingMeans.lean) defines ordered sampling, the comparison, and its uniform radius.
 - [CenteredComparison.lean](CenteredComparison.lean) proves the independent expectation and the noncommutative two-step variance identity and norm bound.
+- [SamplingExpansion.lean](SamplingExpansion.lean) proves the uniform marginal law. [DistinctExpansion.lean](DistinctExpansion.lean) gives the finite permutation sieve. [CenteredWords.lean](CenteredWords.lean) bounds centered distinct-label sums by their endpoint contributions, and [DegreeBounds.lean](DegreeBounds.lean) proves the scalar degree estimates.
+- [QuadraticEnergy.lean](QuadraticEnergy.lean) proves the order bounds for the actual quadratic energy and correction. [LearningRate.lean](LearningRate.lean) translates the remaining relative estimate back to the original step size.
 - [SimplexObstruction.lean](SimplexObstruction.lean) constructs the Hessians, checks their Loewner bounds, and solves the exact recurrence.
 - [SharpRadius.lean](SharpRadius.lean) proves the first negative crossing and the finite and asymptotic estimates for the radius.
 

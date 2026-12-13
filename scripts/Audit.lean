@@ -2,6 +2,12 @@ module
 
 import all SamplingMeans
 import all CenteredComparison
+import all CenteredWords
+import all DegreeBounds
+import all SamplingExpansion
+import all DistinctExpansion
+import all LearningRate
+import all QuadraticEnergy
 import all SimplexObstruction
 import all SharpRadius
 import all SquareRootBoundary
@@ -16,7 +22,7 @@ run_cmd do
   let modules := env.allImportedModuleNames
   if modules.contains `Challenge then
     throwError "The solution imports the challenge specifications"
-  let sources := #[`SamplingMeans, `CenteredComparison, `SimplexObstruction, `SharpRadius,
+  let sources := #[`SamplingMeans, `CenteredComparison, `CenteredWords, `DegreeBounds, `SamplingExpansion, `DistinctExpansion, `QuadraticEnergy, `LearningRate, `SimplexObstruction, `SharpRadius,
     `SquareRootBoundary, `Solution]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut count : Nat := 0

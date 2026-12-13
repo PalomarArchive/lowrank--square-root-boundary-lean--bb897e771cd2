@@ -9,7 +9,7 @@ rev = "v4.35.0"
 
 [[lean_lib]]
 name = "SquareRootBoundary"
-roots = ["SquareRootBoundary", "SamplingMeans", "SimplexObstruction", "CenteredComparison", "SharpRadius"]
+roots = ["SquareRootBoundary", "SamplingMeans", "SimplexObstruction", "CenteredComparison", "SharpRadius", "DistinctExpansion", "QuadraticEnergy", "LearningRate", "CenteredWords", "DegreeBounds", "SamplingExpansion"]
 
 [[lean_lib]]
 name = "Palomar"

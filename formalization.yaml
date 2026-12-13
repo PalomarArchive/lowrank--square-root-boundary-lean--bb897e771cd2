@@ -28,6 +28,8 @@ status:
     Proved the exact short-pass radius, the concrete regular-simplex
     counterexample for partial passes, the general upper side of Theorem 1.2,
     a finite-population refinement, and the full-pass asymptotic upper bound.
+    The finite signed sieve, singleton cancellation, quadratic energy lemma, and
+    the normalization at the stated step size are also proved.
     The general sufficient threshold of Theorem 1.1 and the resulting lower
     side of Theorem 1.2 for arbitrary pass lengths remain outside the verified scope.
   sorry_count: 0
