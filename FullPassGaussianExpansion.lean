@@ -70,20 +70,26 @@ private theorem exp_abs_integrable (a : ℝ) :
   · rw [abs_of_neg (lt_of_not_ge ht), mul_neg, ← neg_mul]
     exact le_add_of_nonneg_left (Real.exp_pos _).le
 
+/-- The norm of every finite matrix Gaussian series has a finite exponential moment. -/
+theorem gaussian_exp_norm_integrable {n d : ℕ} (X : Fin n → Mat d) :
+    Integrable (fun g ↦ Real.exp ‖gaussianSeries X g‖) (gaussianLaw n) := by
+  have h := Integrable.fintype_prod (fun i ↦ exp_abs_integrable ‖X i‖)
+  apply h.mono' (Continuous.aestronglyMeasurable (by unfold gaussianSeries; fun_prop))
+  filter_upwards with g
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+  have hg : ‖gaussianSeries X g‖ ≤ ∑ i, ‖X i‖ * |g i| :=
+    (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ by rw [norm_smul, Real.norm_eq_abs, mul_comm])
+  exact (Real.exp_le_exp.mpr hg).trans_eq (Real.exp_sum _ _)
+
 /-- Taylor expansion under the actual product Gaussian law, in operator norm. -/
 theorem gaussianTerm_tendsto {n d : ℕ} [Nonempty (Fin d)] (X : Fin n → Mat d) :
     Tendsto (fun N ↦ ∑ k ∈ Finset.range N, gaussianTerm X k) atTop
       (𝓝 (dampedGaussian 0 X)) := by
   let A (g : Fin n → ℝ) := Complex.I • gaussianSeries X g
   let term (k : ℕ) (g : Fin n → ℝ) := (k.factorial : ℝ)⁻¹ • (A g) ^ k
-  let bound (g : Fin n → ℝ) := ∏ i, Real.exp (‖X i‖ * |g i|)
-  have intb : Integrable bound (gaussianLaw n) :=
-    Integrable.fintype_prod (fun i ↦ exp_abs_integrable ‖X i‖)
-  have hex (g : Fin n → ℝ) : Real.exp ‖A g‖ ≤ bound g := by
-    have ha : ‖A g‖ ≤ ∑ i, ‖X i‖ * |g i| := by
-      simp only [A, norm_smul, Complex.norm_I, one_mul, gaussianSeries]
-      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ by rw [norm_smul, Real.norm_eq_abs, mul_comm])
-    exact (Real.exp_le_exp.mpr ha).trans_eq (Real.exp_sum _ _)
+  let bound (g : Fin n → ℝ) := Real.exp ‖A g‖
+  have intb : Integrable bound (gaussianLaw n) := by
+    simpa only [bound, A, norm_smul, Complex.norm_I, one_mul] using gaussian_exp_norm_integrable X
   have hterm (k : ℕ) (g : Fin n → ℝ) : ‖term k g‖ ≤ ‖A g‖ ^ k / k.factorial := by
     dsimp only [term]
     rw [norm_smul, Real.norm_of_nonneg (by positivity), div_eq_inv_mul]
@@ -93,12 +99,11 @@ theorem gaussianTerm_tendsto {n d : ℕ} [Nonempty (Fin d)] (X : Fin n → Mat d
     filter_upwards with g
     exact (hterm k g).trans ((Finset.single_le_sum (f := fun j ↦ ‖A g‖ ^ j / j.factorial)
       (fun j _ ↦ by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self k))).trans
-        ((Real.sum_le_exp_of_nonneg (norm_nonneg _) (k+1)).trans (hex g)))
+        (Real.sum_le_exp_of_nonneg (norm_nonneg _) (k+1)))
   have hbound (N : ℕ) (g : Fin n → ℝ) : ‖∑ k ∈ Finset.range N, term k g‖ ≤ bound g := calc
     _ ≤ ∑ k ∈ Finset.range N, ‖term k g‖ := norm_sum_le _ _
     _ ≤ ∑ k ∈ Finset.range N, ‖A g‖ ^ k / k.factorial := Finset.sum_le_sum fun k _ ↦ hterm k g
-    _ ≤ Real.exp ‖A g‖ := Real.sum_le_exp_of_nonneg (norm_nonneg _) _
-    _ ≤ _ := hex g
+    _ ≤ _ := Real.sum_le_exp_of_nonneg (norm_nonneg _) _
   have hlim := tendsto_integral_of_dominated_convergence
     (F := fun N g ↦ ∑ k ∈ Finset.range N, term k g) (μ := gaussianLaw n) bound
     (fun N ↦ (integrable_finsetSum _ fun k _ ↦ hint k).aestronglyMeasurable) intb

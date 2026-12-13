@@ -21,7 +21,7 @@ roots = [
   "FullPassCoercivity", "FullPassLimit", "FullPassUndamped", "FullPassEvenDegrees",
   "FullPassCenteredCoefficients", "FullPassMultiplicity",
   "FullPassGaussianExpansion", "FullPassCollisionMass", "FullPassCoefficientError",
-  "FullPassFlatCorrection", "FullPassScalarMean",
+  "FullPassFlatCorrection", "FullPassScalarMean", "FullPassDuhamel",
   "SquareRootBoundary",
 ]
 

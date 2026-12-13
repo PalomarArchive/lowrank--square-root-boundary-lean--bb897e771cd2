@@ -28,6 +28,8 @@ For arbitrary mean Hessians, the finite full-pass guarantee is $\eta_{\star}(n,n
 
 For families with scalar arithmetic mean $n^{-1}\sum_i M_i=tI$, Lean proves the exact full-pass limit $2\pi$. For each $0\lt c\lt 2\pi$, the whole interval $[0,c/\sqrt n]$ works in every dimension for all sufficiently large $n$. The individual Hessians may be noncommuting. The formal proof for arbitrary mean currently takes two estimates as hypotheses, the relative finite-shuffle correction and the Gaussian gap for a general positive drift. [Scalar-mean theorem](FullPassScalarMean.lean) · [Relative correction at zero drift](FullPassFlatCorrection.lean) · [Gaussian gap at zero drift](FullPassUndamped.lean) · [General conditional theorem](FullPassLimit.lean)
 
+For every positive semidefinite drift, the expected ordered integral expansion converges in matrix norm to the damped Gaussian operator. The pathwise error after keeping terms of degrees below $k$ is at most $(t\|Z\|)^k/k!$, uniformly in the drift. [Ordered integral expansion](FullPassDuhamel.lean)
+
 ## Proof of the sufficient rate
 
 The proof expands the actual sampled product around its mean, keeping every intervening power of the mean. After separating the quadratic term, centering eliminates singleton labels from each higher-degree word. Estimates at the two ends of the word bound the remainder in both Loewner directions by the same positive quadratic energy. For $n\geq3$, the cubic coefficient is at most $2/(3\sqrt n)$ and the sum of the higher coefficients is at most $7/12$. Their total is at most $59/60$. [Product expansion](MarkedExpansion.lean) · [Quadratic identity](QuadraticTerm.lean) · [Endpoint estimate](EndpointEstimate.lean) · [Relative remainder](RelativeRemainder.lean)

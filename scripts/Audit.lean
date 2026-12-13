@@ -26,6 +26,7 @@ import all FullPassEvolution
 import all FullPassDrift
 import all FullPassCycles
 import all FullPassHeat
+import all FullPassDuhamel
 import all FullPassCoercivity
 import all FullPassLimit
 import all FullPassUndamped
@@ -56,7 +57,7 @@ run_cmd do
     `DegreeBounds, `RelativeRemainder, `LearningRate, `SimplexObstruction,
     `SharpRadius, `SamplingComparison, `FullPassVariance, `FullPassCosine, `FullPassGaussian,
     `FullPassMoments, `FullPassEvolution, `FullPassDrift, `FullPassCycles,
-    `FullPassHeat, `FullPassCoercivity, `FullPassLimit, `FullPassUndamped, `FullPassEvenDegrees,
+    `FullPassDuhamel, `FullPassHeat, `FullPassCoercivity, `FullPassLimit, `FullPassUndamped, `FullPassEvenDegrees,
     `FullPassCenteredCoefficients, `FullPassMultiplicity, `FullPassGaussianExpansion,
     `FullPassCollisionMass, `FullPassCoefficientError, `FullPassFlatCorrection, `FullPassScalarMean,
     `SquareRootBoundary, `Solution]

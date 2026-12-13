@@ -1,7 +1,7 @@
 module
 
 public import FullPassCycles
-public import FullPassHeat
+public import FullPassDuhamel
 public import FullPassCoercivity
 public import FullPassLimit
 public import FullPassScalarMean
