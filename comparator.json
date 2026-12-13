@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ShuffledRate.short_pass_radius",
+    "ShuffledRate.simplex_counterexample",
+    "ShuffledRate.universal_radius_upper",
+    "ShuffledRate.first_axis_crossing",
+    "ShuffledRate.full_pass_asymptotic_upper"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

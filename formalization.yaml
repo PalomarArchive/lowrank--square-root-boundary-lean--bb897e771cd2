@@ -1,0 +1,94 @@
+version: "v0.4"
+project:
+  name: "Learning rates for the shuffled noncommutative AM–GM inequality"
+  description: >-
+    Universal step-size upper bounds and finite regular-simplex counterexamples
+    for the mean product of positive semidefinite contraction updates sampled
+    without replacement. The development also determines the exact universal
+    radius for one and two updates.
+  authors: ["Yimin Zhong (project direction)", "OpenAI Codex (Lean implementation)"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Yimin Zhong"]
+classification:
+  arxiv: ["math.OC", "math.PR"]
+  msc2020: ["15A45", "90C15"]
+sources:
+  - title: "Order-sharp step sizes for the shuffled noncommutative AM–GM inequality"
+    authors: ["Yimin Zhong", "Jiaxin Zhou"]
+    type: "manuscript"
+    relationship: "formalizes"
+    location: "Theorem 1.2 and Section 3, in particular Proposition 3.1"
+    note: "The obstruction and universal upper estimates are formalized."
+  - title: "Why and When Does Random Reshuffling Beat SGD?"
+    authors: ["Xingtu Liu"]
+    type: "preprint"
+    id: "arXiv:2612.12053v1"
+    location: "https://arxiv.org/abs/2612.12053v1"
+    relationship: "background"
+    note: "Theorem 3.5 gives the same full-pass counterexample."
+related_formalizations:
+  - id: "https://github.com/lowrank/noncommutative-amgm-lean"
+    relationship: "other"
+    note: "Earlier Lean work on the short-product regime; the current project depends only on mathlib."
+status:
+  scope: >-
+    Proved the exact short-pass radius, the concrete regular-simplex
+    counterexample for partial passes, the general upper side of Theorem 1.2,
+    a finite-population refinement, and the full-pass asymptotic upper bound.
+    The general sufficient threshold of Theorem 1.1 and the resulting lower
+    side of Theorem 1.2 for arbitrary pass lengths remain outside the verified scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.35.0, mathlib, Lake, interactive compiler diagnostics and an axiom audit"
+      cost:
+        wall_time: "approximately one development session"
+        spend_usd: "not tracked"
+        hardware: "local development machine"
+      prompting_notes: "Formalize the step-size boundary and emphasize sharp learning rates."
+  spend_usd: "not tracked"
+  notes: "The project owner supplied the mathematical source, research focus, and release instructions."
+fidelity:
+  divergences: >-
+    The universal radius is restricted to [0,1] as in the source. Dimensions may
+    include zero, for which the norm comparison is automatic. An earlier
+    simplex-axis crossing improves the finite witness bound. An independent
+    proof gives unit radius for one or two updates.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "The declarations use the complex Euclidean operator norm and quantify over all PSD contractions. The independent challenge repeats these definitions."
+alignment:
+  namespace: "ShuffledRate"
+  statements:
+    - source: "Short-pass comparison and the ordered-pair variance identity"
+      lean: "ShuffledRate.short_pass_radius"
+      module: "Solution"
+      status: "proved"
+      note: "The universal radius equals one for m = 1 or m = 2."
+    - source: "Proposition 3.1"
+      lean: "ShuffledRate.simplex_counterexample"
+      module: "Solution"
+      status: "proved"
+      note: "The explicit step gives a strict failure using n concrete PSD contractions of dimension n."
+    - source: "Theorem 1.2, upper bound in (12)"
+      lean: "ShuffledRate.universal_radius_upper"
+      module: "Solution"
+      status: "proved"
+      note: "Uniform upper bound for every admissible partial-pass length."
+    - source: "Section 3, refinement of the rotation recurrence"
+      lean: "ShuffledRate.first_axis_crossing"
+      module: "Solution"
+      status: "proved"
+      note: "The unique negative crossing in the stated interval bounds the universal radius from above."
+    - source: "Theorem 1.2, full-pass upper bound and (59)"
+      lean: "ShuffledRate.full_pass_asymptotic_upper"
+      module: "Solution"
+      status: "proved"
+      note: "For every c greater than 2 pi, the scaled full-pass radius is eventually less than c."
+acknowledgements: "Mathematical source by Yimin Zhong and Jiaxin Zhou. Built with Lean and mathlib. The comparator workflow is adapted from the PalomarRegistry template."

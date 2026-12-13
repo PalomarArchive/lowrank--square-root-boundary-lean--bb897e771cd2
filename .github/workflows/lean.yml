@@ -1,0 +1,42 @@
+name: Lean and Palomar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate formalization metadata
+        run: |
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/PalomarRegistry/PalomarTemplate/2891de4c48955af824969a263d31b25e7a9a1406/scripts/validate-formalization.rb \
+            --output "$RUNNER_TEMP/validate-formalization.rb"
+          ruby "$RUNNER_TEMP/validate-formalization.rb"
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "true"
+          build: "true"
+          test: "false"
+          lint: "false"
+      - name: Audit proof declarations
+        run: lake env lean -DwarningAsError=true scripts/Audit.lean
+      - name: Enable unprivileged namespaces on the disposable runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Replay the independent challenge and solution
+        run: bash scripts/verify-comparator.sh
