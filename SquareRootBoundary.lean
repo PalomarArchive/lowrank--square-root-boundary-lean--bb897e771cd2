@@ -1,9 +1,5 @@
 module
 
-public import CenteredWords
-public import DegreeBounds
-public import SamplingExpansion
-public import LearningRate
-public import SharpRadius
+public import SamplingComparison
 
-/-! # Learning-rate bounds for shuffled noncommutative AM–GM -/
+/-! # Learning rates for the shuffled noncommutative AM–GM inequality -/

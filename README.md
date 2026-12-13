@@ -1,35 +1,36 @@
 # Learning rates for the shuffled noncommutative AM–GM inequality
 
-Lean 4 formalization of the upper bounds on the universal learning rate in *Order-sharp step sizes for the shuffled noncommutative AM–GM inequality* by Yimin Zhong and Jiaxin Zhou, with exact results for one and two updates. The main declarations are in [Solution.lean](Solution.lean).
+Lean 4 proofs of Theorems 1.1 and 1.2 and the regular-simplex obstruction in *Order-sharp step sizes for the shuffled noncommutative AM–GM inequality* by Yimin Zhong and Jiaxin Zhou. The independent Palomar statements and their proofs are in [Challenge.lean](Challenge.lean) and [Solution.lean](Solution.lean).
 
-For $n$ Hermitian matrices $0\preceq M_i\preceq I$, set $A_i=I-\eta M_i$ and $G=n^{-1}\sum_i A_i$. Write $R_{m,n}$ for the uniform mean of the chronological products of $m$ updates sampled without replacement. The radius $\eta_*(m,n)$ is the largest guaranteed step, defined as the supremum of the $r\in[0,1]$ for which $\|R_{m,n}\|\leq\|G\|^m$ holds for every $\eta\in[0,r]$, in every dimension, for every such family. All norms are Euclidean operator norms. The independent-sampling mean is exactly $G^m$.
+For $n$ Hermitian matrices $0\preceq M_i\preceq I$, write $A_i=I-\eta M_i$ and $G=n^{-1}\sum_i A_i$. Let $R_{m,n}$ be the uniform mean of the ordered products of $m$ distinct updates. With independent sampling the corresponding mean is $G^m$. The universal radius $\eta_*(m,n)$ is the supremum of the $r\in[0,1]$ for which $\|R_{m,n}\|\leq\|G\|^m$ holds at every $\eta\in[0,r]$, for every dimension and every such family.
 
-## Verified results
+## Verified learning rates
 
-| Declaration in the Palomar challenge | Mathematical statement |
+For $n\geq2$ and $1\leq m\leq n$, the sufficient rate and its conclusion are
+
+$$
+0\leq\eta\leq\frac{\sqrt n}{3m+\sqrt n}
+\quad\Longrightarrow\quad
+-\frac{\rho^m}{9}I\preceq R_{m,n}\preceq \rho^m I,\qquad \|R_{m,n}\|\leq\rho^m,
+$$
+
+where $\rho=\|G\|$. In positive dimension this equals $1-\eta\lambda_{\min}(n^{-1}\sum_i M_i)$. The proof and the identity for $\rho$ are in [SamplingComparison.lean](SamplingComparison.lean).
+
+| Regime | Verified bounds on the universal radius |
 | --- | --- |
-| `short_pass_radius` | $\eta_*(m,n)=1$ for $m=1,2$ and $m\leq n$. |
-| `simplex_counterexample` | For $3\leq m\leq n$, put $\beta=\sqrt{n-1}\tan(\pi/m)$. If $\beta\leq1$, there are explicit $n$-dimensional Hessians for which the norm ratio is at least $\sec^m(\pi/m)>1$ at $\eta=2\beta/(1+\beta)$. |
-| `universal_radius_upper` | $\eta_*(m,n)\leq\min(1,8\sqrt n/(m+\sqrt n))$ for $n\geq2$ and $1\leq m\leq n$. |
-| `first_axis_crossing` | The unique root $\theta$ of $\cos(m\theta)=-\cos^m\theta$ in $(\pi/(2m),\pi/(m+1))$ gives a finite upper bound by substituting $\theta$ for $\pi/m$ in the step-size formula. |
-| `full_pass_asymptotic_upper` | For every $c>2\pi$, all sufficiently large $n$ satisfy $\sqrt n\,\eta_*(n,n)<c$. |
+| All partial passes | $\sqrt n/(3m+\sqrt n)\leq\eta_*(m,n)\leq\min(1,8\sqrt n/(m+\sqrt n))$ |
+| One or two updates | $\eta_*(m,n)=1$ |
+| Full pass, $n\geq16$ | $1/(3\sqrt n+1)\leq\eta_*(n,n)\leq 2b_n/(1+b_n)$, where $b_n=\sqrt{n-1}\tan(\pi/n)$ |
 
-The finite obstruction comes from a two-coordinate recurrence. For $\beta=\eta/(2-\eta)$, the normalized shuffled mean has Rayleigh quotient $\operatorname{Re}(1+i\beta/\sqrt{n-1})^m$ on the simplex axis. At a half-turn its value is $-\sec^m(\pi/m)$. The earlier crossing gives a smaller upper bound for finite $m$. Determining the optimal universal full-pass asymptotic constant remains an open mathematical question in the source.
+At the upper endpoint of the full-pass bracket, explicit matrices of dimension $n$ give a norm ratio of at least $\sec^n(\pi/n)>1$. For a general pass length the first negative crossing on the simplex axis gives a smaller finite upper bound. The scaled full-pass radius has lower limit at least $1/3$ and upper limit at most $2\pi$. The optimal leading constant remains open. [Simplex construction](SimplexObstruction.lean) · [Finite crossing and asymptotics](SharpRadius.lean)
 
-The manuscript also proves the comparison for $\eta\leq\sqrt n/(3m+\sqrt n)$ by controlling higher-order terms relative to a quadratic energy. That general sufficient bound, and hence the two-sided order theorem, remain to be formalized for arbitrary $m$. Lean verifies the signed permutation expansion, singleton cancellation, the quadratic energy estimates of Lemma 2.2, and the final normalization at that exact learning rate. The outstanding step is to bound the higher-order remainder by the concrete quadratic energy for every pass length.
+## Proof of the sufficient rate
 
-## Proof files
-
-- [SamplingMeans.lean](SamplingMeans.lean) defines ordered sampling, the comparison, and its uniform radius.
-- [CenteredComparison.lean](CenteredComparison.lean) proves the independent expectation and the noncommutative two-step variance identity and norm bound.
-- [SamplingExpansion.lean](SamplingExpansion.lean) proves the uniform marginal law. [DistinctExpansion.lean](DistinctExpansion.lean) gives the finite permutation sieve. [CenteredWords.lean](CenteredWords.lean) bounds centered distinct-label sums by their endpoint contributions, and [DegreeBounds.lean](DegreeBounds.lean) proves the scalar degree estimates.
-- [QuadraticEnergy.lean](QuadraticEnergy.lean) proves the order bounds for the actual quadratic energy and correction. [LearningRate.lean](LearningRate.lean) translates the remaining relative estimate back to the original step size.
-- [SimplexObstruction.lean](SimplexObstruction.lean) constructs the Hessians, checks their Loewner bounds, and solves the exact recurrence.
-- [SharpRadius.lean](SharpRadius.lean) proves the first negative crossing and the finite and asymptotic estimates for the radius.
+The proof expands the actual sampled product around its mean, keeping every intervening power of the mean. After separating the quadratic term, centering eliminates singleton labels from each higher-degree word. Estimates at the two ends of the word bound the remainder in both Loewner directions by the same positive quadratic energy. For $n\geq3$, the cubic coefficient is at most $2/(3\sqrt n)$ and the sum of the higher coefficients is at most $7/12$. Their total is at most $59/60$. [Product expansion](MarkedExpansion.lean) · [Quadratic identity](QuadraticTerm.lean) · [Endpoint estimate](EndpointEstimate.lean) · [Relative remainder](RelativeRemainder.lean)
 
 ## Verification
 
-The project pins Lean 4.35.0 and mathlib in the Lake manifest.
+The project pins Lean 4.35.0 and mathlib. Build and audit with
 
 ```sh
 lake exe cache get
@@ -38,8 +39,4 @@ lake env lean -DwarningAsError=true scripts/Audit.lean
 bash scripts/verify-comparator.sh
 ```
 
-The last command uses Linux with unprivileged user namespaces and Bubblewrap. It compares [Challenge.lean](Challenge.lean) with [Solution.lean](Solution.lean) using Lean and the toolchain's bundled NanoDa and con-ron kernels. The challenge contains the private statement specifications. The solution imports the proof modules independently. The axiom audit checks their private and public declarations against the three standard Lean axioms.
-
-The [Palomar metadata](formalization.yaml) describes the correspondence with the source.
-
-Released under the [Apache License 2.0](LICENSE).
+The last command uses Linux, Bubblewrap, and unprivileged user namespaces. It compares the independent challenge and solution in the Lean, NanoDa, and con-ron kernels. The declaration audit includes private helpers and permits only `propext`, `Classical.choice`, and `Quot.sound`. [Palomar metadata](formalization.yaml) · [Apache License 2.0](LICENSE)

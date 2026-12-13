@@ -37,6 +37,56 @@ def angleRate (n : ℕ) (θ : ℝ) : ℝ :=
   let β := Real.sqrt ((n : ℝ) - 1) * Real.tan θ
   2 * β / (1 + β)
 
+private axiom sampling_comparison_spec {m n d : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n)
+    {η : ℝ} (hη : 0 ≤ η) (hstep : η ≤ Real.sqrt n / (3 * m + Real.sqrt n))
+    {M : Fin n → Mat d} (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    let A := step η M
+    let ρ := ‖mean A‖
+    (-((ρ ^ m / 9) • (1 : Mat d)) ≤ shuffled m A ∧
+      shuffled m A ≤ ρ ^ m • 1 ∧ ‖shuffled m A‖ ≤ ρ ^ m)
+
+/-- Theorem 1.1, including both Loewner bounds and the operator norm comparison. -/
+theorem sampling_comparison {m n d : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n)
+    {η : ℝ} (hη : 0 ≤ η) (hstep : η ≤ Real.sqrt n / (3 * m + Real.sqrt n))
+    {M : Fin n → Mat d} (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    let A := step η M
+    let ρ := ‖mean A‖
+    (-((ρ ^ m / 9) • (1 : Mat d)) ≤ shuffled m A ∧
+      shuffled m A ≤ ρ ^ m • 1 ∧ ‖shuffled m A‖ ≤ ρ ^ m) :=
+  sampling_comparison_spec hn hm hmn hη hstep h0 h1
+
+private axiom spectral_scale_spec {n d : ℕ} (hn : 0 < n) (hd : 0 < d) {η : ℝ}
+    (hη : 0 ≤ η) (hη' : η ≤ 1) {M : Fin n → Mat d}
+    (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    ‖mean (step η M)‖ = 1 - η * sInf (spectrum ℝ (mean M))
+
+/-- The scale in Theorem 1.1 is one minus the step size times the smallest eigenvalue. -/
+theorem spectral_scale {n d : ℕ} (hn : 0 < n) (hd : 0 < d) {η : ℝ}
+    (hη : 0 ≤ η) (hη' : η ≤ 1) {M : Fin n → Mat d}
+    (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    ‖mean (step η M)‖ = 1 - η * sInf (spectrum ℝ (mean M)) :=
+  spectral_scale_spec hn hd hη hη' h0 h1
+
+private axiom partial_radius_bounds_spec {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
+    Real.sqrt n / (3 * ((m : ℝ) + Real.sqrt n)) ≤ radius m n ∧
+    radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n))
+
+/-- The uniform two-sided partial-pass inequalities in (12). -/
+theorem partial_radius_bounds {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
+    Real.sqrt n / (3 * ((m : ℝ) + Real.sqrt n)) ≤ radius m n ∧
+    radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n)) :=
+  partial_radius_bounds_spec hn hm hmn
+
+private axiom full_radius_bounds_spec {n : ℕ} (hn : 16 ≤ n) :
+    1 / (3 * Real.sqrt n + 1) ≤ radius n n ∧
+    radius n n ≤ angleRate n (Real.pi / n)
+
+/-- The explicit finite full-pass bounds in (13). -/
+theorem full_radius_bounds {n : ℕ} (hn : 16 ≤ n) :
+    1 / (3 * Real.sqrt n + 1) ≤ radius n n ∧
+    radius n n ≤ angleRate n (Real.pi / n) :=
+  full_radius_bounds_spec hn
+
 private axiom short_pass_radius_spec {m n : ℕ} (hm : 1 ≤ m) (hm2 : m ≤ 2) (hmn : m ≤ n) :
     radius m n = 1
 
@@ -63,6 +113,22 @@ theorem simplex_counterexample {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n)
       ‖mean (step η M)‖ ^ m < ‖shuffled m (step η M)‖ :=
   simplex_counterexample_spec hm hmn hb
 
+private axiom full_pass_counterexample_spec {n : ℕ} (hn : 16 ≤ n) :
+    let θ := Real.pi / n
+    let η := angleRate n θ
+    η ∈ Ioc 0 1 ∧ ∃ M : Fin n → Mat n, (∀ i, 0 ≤ M i ∧ M i ≤ 1) ∧
+      (Real.cos θ)⁻¹ ^ n * ‖mean (step η M)‖ ^ n ≤ ‖shuffled n (step η M)‖ ∧
+      ‖mean (step η M)‖ ^ n < ‖shuffled n (step η M)‖
+
+/-- A strict full-pass violation within the allowed step range for every n ≥ 16. -/
+theorem full_pass_counterexample {n : ℕ} (hn : 16 ≤ n) :
+    let θ := Real.pi / n
+    let η := angleRate n θ
+    η ∈ Ioc 0 1 ∧ ∃ M : Fin n → Mat n, (∀ i, 0 ≤ M i ∧ M i ≤ 1) ∧
+      (Real.cos θ)⁻¹ ^ n * ‖mean (step η M)‖ ^ n ≤ ‖shuffled n (step η M)‖ ∧
+      ‖mean (step η M)‖ ^ n < ‖shuffled n (step η M)‖ :=
+  full_pass_counterexample_spec hn
+
 private axiom universal_radius_upper_spec {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
     radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n))
 
@@ -80,6 +146,14 @@ theorem first_axis_crossing {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃! θ, θ ∈ Ioo (Real.pi / (2 * m)) (Real.pi / (m + 1 : ℝ)) ∧
       Real.cos ((m : ℝ) * θ) / Real.cos θ ^ m = -1 ∧ radius m n ≤ angleRate n θ :=
   first_axis_crossing_spec hm hmn
+
+private axiom full_pass_asymptotic_lower_spec {c : ℝ} (hc : c < 1 / 3) :
+    ∀ᶠ n : ℕ in atTop, c < Real.sqrt n * radius n n
+
+/-- The lower half of (59) for every constant below one third. -/
+theorem full_pass_asymptotic_lower {c : ℝ} (hc : c < 1 / 3) :
+    ∀ᶠ n : ℕ in atTop, c < Real.sqrt n * radius n n :=
+  full_pass_asymptotic_lower_spec hc
 
 private axiom full_pass_asymptotic_upper_spec {c : ℝ} (hc : 2 * Real.pi < c) :
     ∀ᶠ n : ℕ in atTop, Real.sqrt n * radius n n < c

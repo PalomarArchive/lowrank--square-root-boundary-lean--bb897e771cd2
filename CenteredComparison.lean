@@ -50,8 +50,8 @@ theorem norm_independent {n d : ℕ} {A : Fin n → Mat d} (hA : ∀ i, 0 ≤ A 
   exact CFC.norm_pow (𝕜 := ℝ) _ m hm.ne' (.of_nonneg (mean_nonneg hA))
 
 /-- The exact off-diagonal sum, retaining the order of the two factors. -/
-theorem two_sum {n d : ℕ} (A : Fin n → Mat d) :
-    (∑ f : Fin 2 ↪ Fin n, word A (List.ofFn f)) = (∑ i, A i) ^ 2 - ∑ i, A i ^ 2 := by
+theorem two_slot_sum {n : ℕ} {V : Type*} [AddCommGroup V] (F : Fin n → Fin n → V) :
+    (∑ f : Fin 2 ↪ Fin n, F (f 0) (f 1)) = (∑ i, ∑ j, F j i) - ∑ i, F i i := by
   classical
   let e : (Fin 2 ↪ Fin n) ≃ {p : Fin n × Fin n // p.1 ≠ p.2} :=
     { toFun := fun f ↦ ⟨(f 1, f 0), fun h ↦ (by decide : (1 : Fin 2) ≠ 0) (f.injective h)⟩
@@ -61,15 +61,13 @@ theorem two_sum {n d : ℕ} (A : Fin n → Mat d) :
         fin_cases i <;> fin_cases j <;> simp_all [Matrix.cons_val_one]⟩
       left_inv := by intro f; ext i; fin_cases i <;> rfl
       right_inv := by intro p; rfl }
-  have h₁ := Fintype.sum_equiv e (fun f ↦ word A (List.ofFn f))
-    (fun p ↦ A p.1.1 * A p.1.2) (fun f ↦ by
-      change word A (List.ofFn f) = A (f 1) * A (f 0)
-      simp [word, List.ofFn_succ])
+  have h₁ := Fintype.sum_equiv e (fun f ↦ F (f 0) (f 1))
+    (fun p ↦ F p.1.2 p.1.1) (fun _ ↦ rfl)
   rw [h₁, eq_sub_iff_add_eq]
   have hsplit := Fintype.sum_subtype_add_sum_subtype
-    (fun p : Fin n × Fin n ↦ p.1 ≠ p.2) (fun p ↦ A p.1 * A p.2)
-  have hdiag : (∑ p : {p : Fin n × Fin n // ¬p.1 ≠ p.2}, A p.1.1 * A p.1.2) =
-      ∑ i, A i ^ 2 := by
+    (fun p : Fin n × Fin n ↦ p.1 ≠ p.2) (fun p ↦ F p.2 p.1)
+  have hdiag : (∑ p : {p : Fin n × Fin n // ¬p.1 ≠ p.2}, F p.1.2 p.1.1) =
+      ∑ i, F i i := by
     let diag : {p : Fin n × Fin n // ¬p.1 ≠ p.2} ≃ Fin n :=
       { toFun := fun p ↦ p.1.1
         invFun := fun i ↦ ⟨(i,i), by simp⟩
@@ -79,9 +77,16 @@ theorem two_sum {n d : ℕ} (A : Fin n → Mat d) :
           subst j
           rfl
         right_inv := fun _ ↦ rfl }
-    exact Fintype.sum_equiv diag _ _ (fun p ↦ by simp [diag, not_not.mp p.2, pow_two])
-  rw [← hdiag, hsplit, Fintype.sum_prod_type, pow_two, Finset.sum_mul]
-  simp_rw [Finset.mul_sum]
+    exact Fintype.sum_equiv diag _ _ (fun p ↦ by simp [diag, not_not.mp p.2])
+  rw [← hdiag, hsplit, Fintype.sum_prod_type]
+
+theorem two_sum {n d : ℕ} (A : Fin n → Mat d) :
+    (∑ f : Fin 2 ↪ Fin n, word A (List.ofFn f)) = (∑ i, A i) ^ 2 - ∑ i, A i ^ 2 := by
+  have h (f : Fin 2 ↪ Fin n) : word A (List.ofFn f) = A (f 1) * A (f 0) := by
+    simp [word, List.ofFn_succ]
+  simp_rw [h]
+  rw [two_slot_sum (fun i j ↦ A j * A i), pow_two, Finset.sum_mul]
+  simp only [Finset.mul_sum, pow_two]
 
 /-- Equation (7) is exact at two steps, including its finite-population denominator. -/
 theorem shuffled_two {n d : ℕ} (hn : 2 ≤ n) (A : Fin n → Mat d) :

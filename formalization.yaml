@@ -2,10 +2,10 @@ version: "v0.4"
 project:
   name: "Learning rates for the shuffled noncommutative AM–GM inequality"
   description: >-
-    Universal step-size upper bounds and finite regular-simplex counterexamples
-    for the mean product of positive semidefinite contraction updates sampled
-    without replacement. The development also determines the exact universal
-    radius for one and two updates.
+    Order-sharp, dimension-independent learning rates for the norm of the mean
+    product when sampling positive contraction updates without replacement.
+    The proofs cover every partial pass and construct regular-simplex families
+    that violate the comparison at full-pass steps of order one over square root n.
   authors: ["Yimin Zhong (project direction)", "OpenAI Codex (Lean implementation)"]
   license: "Apache-2.0"
   responsible_maintainers: ["Yimin Zhong"]
@@ -17,21 +17,15 @@ sources:
     authors: ["Yimin Zhong", "Jiaxin Zhou"]
     type: "manuscript"
     relationship: "formalizes"
-    location: "Theorem 1.2 and Section 3, in particular Proposition 3.1"
-    note: "The obstruction and universal upper estimates are formalized."
-related_formalizations:
-  - id: "https://github.com/lowrank/noncommutative-amgm-lean"
-    relationship: "other"
-    note: "Earlier Lean work on the short-product regime; the current project depends only on mathlib."
+    location: "Theorems 1.1 and 1.2, Proposition 3.1, and the asymptotic bounds in (59)"
+    note: "Both sides of the learning-rate bound and the explicit obstruction are formalized."
 status:
   scope: >-
-    Proved the exact short-pass radius, the concrete regular-simplex
-    counterexample for partial passes, the general upper side of Theorem 1.2,
-    a finite-population refinement, and the full-pass asymptotic upper bound.
-    The finite signed sieve, singleton cancellation, quadratic energy lemma, and
-    the normalization at the stated step size are also proved.
-    The general sufficient threshold of Theorem 1.1 and the resulting lower
-    side of Theorem 1.2 for arbitrary pass lengths remain outside the verified scope.
+    The constant-one norm comparison and both Loewner inequalities hold at the
+    stated sufficient rate for every admissible m and n. The proofs give both
+    sides of the partial-pass and full-pass radius estimates, exact radii for
+    one and two updates, a strict regular-simplex counterexample in dimension n,
+    and the asymptotic bounds with constants one third and two pi.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -50,10 +44,12 @@ automation:
   notes: "The project owner supplied the mathematical source, research focus, and release instructions."
 fidelity:
   divergences: >-
-    The universal radius is restricted to [0,1] as in the source. Dimensions may
-    include zero, for which the norm comparison is automatic. An earlier
-    simplex-axis crossing improves the finite witness bound. An independent
-    proof gives unit radius for one or two updates.
+    The higher-degree proof recursively eliminates singleton labels and sums
+    a geometric series, using the same quadratic endpoint energy as the source.
+    Positive dimensions use the smallest point of the real spectrum to express
+    the contraction scale. The norm formulation also holds in dimension zero.
+    Additional results give unit radius for one or two updates and a tighter
+    finite upper bound at the first negative simplex-axis crossing.
 review:
   status: "self-assessed"
   reviewers: []
@@ -61,6 +57,36 @@ review:
 alignment:
   namespace: "ShuffledRate"
   statements:
+    - source: "Theorem 1.1, inequalities (8) and (9)"
+      lean: "ShuffledRate.sampling_comparison"
+      module: "Solution"
+      status: "proved"
+      note: "The Loewner and operator norm comparisons hold for arbitrary partial passes."
+    - source: "Theorem 1.1, definition of rho"
+      lean: "ShuffledRate.spectral_scale"
+      module: "Solution"
+      status: "proved"
+      note: "The mean update norm agrees with the affine expression in the smallest eigenvalue."
+    - source: "Theorem 1.2, inequality (12)"
+      lean: "ShuffledRate.partial_radius_bounds"
+      module: "Solution"
+      status: "proved"
+      note: "The two-sided bound holds for every admissible pass length."
+    - source: "Theorem 1.2, inequality (13)"
+      lean: "ShuffledRate.full_radius_bounds"
+      module: "Solution"
+      status: "proved"
+      note: "Finite full-pass lower and upper bounds hold for n at least 16."
+    - source: "Proposition 3.1, full-pass specialization"
+      lean: "ShuffledRate.full_pass_counterexample"
+      module: "Solution"
+      status: "proved"
+      note: "For every n at least 16 the explicit step lies in (0,1] and the norm comparison fails strictly."
+    - source: "Full-pass asymptotic lower bound in (59)"
+      lean: "ShuffledRate.full_pass_asymptotic_lower"
+      module: "Solution"
+      status: "proved"
+      note: "For every c below one third the scaled universal radius eventually exceeds c."
     - source: "Short-pass comparison and the ordered-pair variance identity"
       lean: "ShuffledRate.short_pass_radius"
       module: "Solution"

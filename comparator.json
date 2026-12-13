@@ -2,10 +2,16 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "ShuffledRate.sampling_comparison",
+    "ShuffledRate.spectral_scale",
+    "ShuffledRate.partial_radius_bounds",
+    "ShuffledRate.full_radius_bounds",
     "ShuffledRate.short_pass_radius",
     "ShuffledRate.simplex_counterexample",
+    "ShuffledRate.full_pass_counterexample",
     "ShuffledRate.universal_radius_upper",
     "ShuffledRate.first_axis_crossing",
+    "ShuffledRate.full_pass_asymptotic_lower",
     "ShuffledRate.full_pass_asymptotic_upper"
   ],
   "definition_names": [],

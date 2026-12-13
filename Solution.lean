@@ -36,6 +36,35 @@ def angleRate (n : ℕ) (θ : ℝ) : ℝ :=
   let β := Real.sqrt ((n : ℝ) - 1) * Real.tan θ
   2 * β / (1 + β)
 
+/-- Theorem 1.1, including both Loewner bounds and the operator norm comparison. -/
+theorem sampling_comparison {m n d : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n)
+    {η : ℝ} (hη : 0 ≤ η) (hstep : η ≤ Real.sqrt n / (3 * m + Real.sqrt n))
+    {M : Fin n → Mat d} (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    let A := step η M
+    let ρ := ‖mean A‖
+    (-((ρ ^ m / 9) • (1 : Mat d)) ≤ shuffled m A ∧
+      shuffled m A ≤ ρ ^ m • 1 ∧ ‖shuffled m A‖ ≤ ρ ^ m) :=
+  SquareRootBoundary.sampling_comparison hn hm hmn hη hstep h0 h1
+
+/-- The scale in Theorem 1.1 is one minus the step size times the smallest eigenvalue. -/
+theorem spectral_scale {n d : ℕ} (hn : 0 < n) (hd : 0 < d) {η : ℝ}
+    (hη : 0 ≤ η) (hη' : η ≤ 1) {M : Fin n → Mat d}
+    (h0 : ∀ i, 0 ≤ M i) (h1 : ∀ i, M i ≤ 1) :
+    ‖mean (step η M)‖ = 1 - η * sInf (spectrum ℝ (mean M)) :=
+  SquareRootBoundary.spectral_scale hn hd hη hη' h0 h1
+
+/-- The uniform two-sided partial-pass inequalities in (12). -/
+theorem partial_radius_bounds {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
+    Real.sqrt n / (3 * ((m : ℝ) + Real.sqrt n)) ≤ radius m n ∧
+    radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n)) :=
+  SquareRootBoundary.partial_radius_bounds hn hm hmn
+
+/-- The explicit finite full-pass bounds in (13). -/
+theorem full_radius_bounds {n : ℕ} (hn : 16 ≤ n) :
+    1 / (3 * Real.sqrt n + 1) ≤ radius n n ∧
+    radius n n ≤ angleRate n (Real.pi / n) :=
+  SquareRootBoundary.full_radius_bounds hn
+
 /-- Exact radius for one or two component updates. -/
 theorem short_pass_radius {m n : ℕ} (hm : 1 ≤ m) (hm2 : m ≤ 2) (hmn : m ≤ n) :
     radius m n = 1 :=
@@ -48,8 +77,7 @@ theorem simplex_counterexample {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n)
     let η := angleRate n θ
     η ∈ Ioc 0 1 ∧ ∃ M : Fin n → Mat n, (∀ i, 0 ≤ M i ∧ M i ≤ 1) ∧
       (Real.cos θ)⁻¹ ^ m * ‖mean (step η M)‖ ^ m ≤ ‖shuffled m (step η M)‖ ∧
-      ‖mean (step η M)‖ ^ m < ‖shuffled m (step η M)‖ :=
-  by
+      ‖mean (step η M)‖ ^ m < ‖shuffled m (step η M)‖ := by
   let θ := Real.pi / (m : ℝ)
   let β := Real.sqrt ((n : ℝ) - 1) * Real.tan θ
   have hm' : (2 : ℝ) < m := by exact_mod_cast (show 2 < m by omega)
@@ -77,6 +105,15 @@ theorem simplex_counterexample {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n)
       abs_neg, abs_of_pos (by positivity)]
     exact (one_lt_div (pow_pos hc m)).mpr (pow_lt_one₀ hc.le h1 (by omega))
 
+/-- A strict full-pass violation within the allowed step range for every n ≥ 16. -/
+theorem full_pass_counterexample {n : ℕ} (hn : 16 ≤ n) :
+    let θ := Real.pi / n
+    let η := angleRate n θ
+    η ∈ Ioc 0 1 ∧ ∃ M : Fin n → Mat n, (∀ i, 0 ≤ M i ∧ M i ≤ 1) ∧
+      (Real.cos θ)⁻¹ ^ n * ‖mean (step η M)‖ ^ n ≤ ‖shuffled n (step η M)‖ ∧
+      ‖mean (step η M)‖ ^ n < ‖shuffled n (step η M)‖ :=
+  simplex_counterexample (by omega) le_rfl (SquareRootBoundary.Simplex.full_half_turn_feasible hn)
+
 /-- The uniform upper bound in Theorem 1.2, equation (12). -/
 theorem universal_radius_upper {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
     radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n)) :=
@@ -87,6 +124,11 @@ theorem first_axis_crossing {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃! θ, θ ∈ Ioo (Real.pi / (2 * m)) (Real.pi / (m + 1 : ℝ)) ∧
       Real.cos ((m : ℝ) * θ) / Real.cos θ ^ m = -1 ∧ radius m n ≤ angleRate n θ :=
   SquareRootBoundary.Simplex.first_crossing hm hmn
+
+/-- The lower half of (59) for every constant below one third. -/
+theorem full_pass_asymptotic_lower {c : ℝ} (hc : c < 1 / 3) :
+    ∀ᶠ n : ℕ in atTop, c < Real.sqrt n * radius n n :=
+  SquareRootBoundary.full_pass_eventual_lower hc
 
 /-- The asymptotic full-pass upper bound in (59), for every constant strictly above 2π. -/
 theorem full_pass_asymptotic_upper {c : ℝ} (hc : 2 * Real.pi < c) :

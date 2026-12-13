@@ -115,6 +115,42 @@ theorem first_crossing {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n) :
   · intro y hy
     exact hanti.injOn (Ioo_subset_Icc_self hy.1) (Ioo_subset_Icc_self hx) (hy.2.1.trans hval.symm)
 
+private theorem tan_pi_div_bounds {m : ℕ} (hm8 : 8 ≤ m) :
+    0 ≤ Real.tan (Real.pi / m) ∧ Real.tan (Real.pi / m) ≤ 4 / m := by
+  have hm0 : (0 : ℝ) < m := by positivity
+  let θ := Real.pi / (m : ℝ)
+  have hθ : 0 < θ := by dsimp [θ]; positivity
+  have hθh : θ ≤ 1 / 2 := by
+    apply (div_le_iff₀ hm0).mpr
+    have : (8 : ℝ) ≤ m := by exact_mod_cast hm8
+    linarith [Real.pi_lt_four]
+  have hc : 7 / 8 ≤ Real.cos θ := by
+    have bound := Real.one_sub_sq_div_two_le_cos (x := θ)
+    nlinarith [mul_nonneg (sub_nonneg.mpr hθh) (show 0 ≤ 1 / 2 + θ by linarith)]
+  have htv : Real.tan θ ≤ 4 / (m : ℝ) := by
+    rw [Real.tan_eq_sin_div_cos, div_le_div_iff₀ (by linarith) hm0]
+    have hh := mul_le_mul_of_nonneg_right (Real.sin_le hθ.le) hm0.le
+    have he : θ * m = Real.pi := by dsimp [θ]; field_simp
+    rw [he] at hh
+    linarith [Real.pi_lt_d2]
+  exact ⟨(Real.tan_pos_of_pos_of_lt_pi_div_two hθ (by linarith [Real.pi_gt_three])).le, htv⟩
+
+/-- For a complete pass of at least sixteen updates, the half-turn parameter is admissible. -/
+theorem full_half_turn_feasible {n : ℕ} (hn : 16 ≤ n) :
+    Real.sqrt ((n : ℝ) - 1) * Real.tan (Real.pi / n) ≤ 1 := by
+  obtain ⟨_, htan⟩ := tan_pi_div_bounds (by omega : 8 ≤ n)
+  have hn0 : 0 < (n : ℝ) := by positivity
+  have hs : 4 ≤ Real.sqrt (n : ℝ) := (Real.le_sqrt (by norm_num) (by positivity)).mpr
+    (by exact_mod_cast (show 4 ^ 2 ≤ n by omega))
+  have hs' : Real.sqrt ((n : ℝ) - 1) ≤ Real.sqrt n := Real.sqrt_le_sqrt (by linarith)
+  calc Real.sqrt ((n : ℝ) - 1) * Real.tan (Real.pi / n)
+        ≤ Real.sqrt ((n : ℝ) - 1) * (4 / n) := mul_le_mul_of_nonneg_left htan (Real.sqrt_nonneg _)
+      _ ≤ Real.sqrt n * (4 / n) := mul_le_mul_of_nonneg_right hs' (by positivity)
+      _ ≤ 1 := by
+        rw [← mul_div_assoc, div_le_iff₀ hn0, one_mul]
+        nlinarith [Real.sq_sqrt (Nat.cast_nonneg n),
+          mul_nonneg (sub_nonneg.mpr hs) (Real.sqrt_nonneg (n : ℝ))]
+
 /-- The uniform numerical upper bound in (12). -/
 theorem radius_upper {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
     radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n)) := by
@@ -132,25 +168,10 @@ theorem radius_upper {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
     have hm8 : 8 ≤ m := by exact_mod_cast (show 7 < (m : ℝ) by linarith)
     have hm0 : (0 : ℝ) < m := by positivity
     let θ := Real.pi / (m : ℝ)
-    have hθ : 0 < θ := by dsimp [θ]; positivity
-    have hθh : θ ≤ 1 / 2 := by
-      apply (div_le_iff₀ hm0).mpr
-      have : (8 : ℝ) ≤ m := by exact_mod_cast hm8
-      linarith [Real.pi_lt_four]
-    have hc : 7 / 8 ≤ Real.cos θ := by
-      have bound := Real.one_sub_sq_div_two_le_cos (x := θ)
-      nlinarith [mul_nonneg (sub_nonneg.mpr hθh) (show 0 ≤ 1 / 2 + θ by linarith)]
-    have htv : Real.tan θ ≤ 4 / (m : ℝ) := by
-      rw [Real.tan_eq_sin_div_cos, div_le_div_iff₀ (by linarith) hm0]
-      have hh := mul_le_mul_of_nonneg_right (Real.sin_le hθ.le) hm0.le
-      have he : θ * m = Real.pi := by dsimp [θ]; field_simp
-      rw [he] at hh
-      linarith [Real.pi_lt_d2]
+    obtain ⟨ht, htv⟩ := tan_pi_div_bounds hm8
     have hs' : Real.sqrt ((n : ℝ) - 1) ≤ s := Real.sqrt_le_sqrt (by linarith)
     let β := Real.sqrt ((n : ℝ) - 1) * Real.tan θ
-    have hb : 0 ≤ β := by
-      apply mul_nonneg (Real.sqrt_nonneg _)
-      exact (Real.tan_pos_of_pos_of_lt_pi_div_two hθ (by linarith [Real.pi_gt_three])).le
+    have hb : 0 ≤ β := mul_nonneg (Real.sqrt_nonneg _) ht
     have hbound : β ≤ 4 * s / m := by
       calc β ≤ Real.sqrt ((n : ℝ) - 1) * (4 / m) := mul_le_mul_of_nonneg_left htv (Real.sqrt_nonneg _)
            _ ≤ s * (4 / m) := mul_le_mul_of_nonneg_right hs' (by positivity)
