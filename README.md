@@ -1,6 +1,4 @@
-# Learning rates for the shuffled noncommutative AM–GM inequality
-
-Lean 4 proofs of Theorems 1.1 and 1.2 and the regular-simplex obstruction in *Order-sharp step sizes for the shuffled noncommutative AM–GM inequality* by Yimin Zhong and Jiaxin Zhou. The independent Palomar statements and their proofs are in [Challenge.lean](Challenge.lean) and [Solution.lean](Solution.lean).
+This Lean 4 project formalizes a learning-rate bound for matrix products sampled without replacement. The independent Palomar statements and their proofs are in [Challenge.lean](Challenge.lean) and [Solution.lean](Solution.lean).
 
 For $n$ Hermitian matrices $0\preceq M_i\preceq I$, write $A_i=I-\eta M_i$ and $G=n^{-1}\sum_i A_i$. Let $R_{m,n}$ be the uniform mean of the ordered products of $m$ distinct updates. With independent sampling the corresponding mean is $G^m$. The universal radius $\eta_*(m,n)$ is the supremum of the $r\in[0,1]$ for which $\|R_{m,n}\|\leq\|G\|^m$ holds at every $\eta\in[0,r]$, for every dimension and every such family.
 
