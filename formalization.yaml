@@ -19,13 +19,6 @@ sources:
     relationship: "formalizes"
     location: "Theorem 1.2 and Section 3, in particular Proposition 3.1"
     note: "The obstruction and universal upper estimates are formalized."
-  - title: "Why and When Does Random Reshuffling Beat SGD?"
-    authors: ["Xingtu Liu"]
-    type: "preprint"
-    id: "arXiv:2612.12053v1"
-    location: "https://arxiv.org/abs/2612.12053v1"
-    relationship: "background"
-    note: "Theorem 3.5 gives the same full-pass counterexample."
 related_formalizations:
   - id: "https://github.com/lowrank/noncommutative-amgm-lean"
     relationship: "other"

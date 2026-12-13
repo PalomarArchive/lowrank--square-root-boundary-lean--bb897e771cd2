@@ -38,6 +38,6 @@ bash scripts/verify-comparator.sh
 
 The last command uses Linux with unprivileged user namespaces and Bubblewrap. It compares [Challenge.lean](Challenge.lean) with [Solution.lean](Solution.lean) using Lean and the toolchain's bundled NanoDa and con-ron kernels. The challenge contains the private statement specifications. The solution imports the proof modules independently. The axiom audit checks their private and public declarations against the three standard Lean axioms.
 
-The [Palomar metadata](formalization.yaml) describes the correspondence with the source. Xingtu Liu's full-pass Theorem 3.5 gives the same explicit half-turn obstruction. [Liu, arXiv:2612.12053v1](https://arxiv.org/html/2612.12053v1#S3).
+The [Palomar metadata](formalization.yaml) describes the correspondence with the source.
 
 Released under the [Apache License 2.0](LICENSE).
