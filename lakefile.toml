@@ -16,6 +16,12 @@ roots = [
   "RayleighBounds", "EndpointEstimate", "QuadraticTerm",
   "DegreeBounds", "RelativeRemainder", "LearningRate",
   "SimplexObstruction", "SharpRadius", "SamplingComparison",
+  "FullPassVariance", "FullPassCosine", "FullPassGaussian", "FullPassMoments",
+  "FullPassEvolution", "FullPassDrift", "FullPassCycles", "FullPassHeat",
+  "FullPassCoercivity", "FullPassLimit", "FullPassUndamped", "FullPassEvenDegrees",
+  "FullPassCenteredCoefficients", "FullPassMultiplicity",
+  "FullPassGaussianExpansion", "FullPassCollisionMass", "FullPassCoefficientError",
+  "FullPassFlatCorrection", "FullPassScalarMean",
   "SquareRootBoundary",
 ]
 

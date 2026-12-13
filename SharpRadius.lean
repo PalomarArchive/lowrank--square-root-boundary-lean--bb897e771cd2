@@ -151,6 +151,45 @@ theorem full_half_turn_feasible {n : ℕ} (hn : 16 ≤ n) :
         nlinarith [Real.sq_sqrt (Nat.cast_nonneg n),
           mul_nonneg (sub_nonneg.mpr hs) (Real.sqrt_nonneg (n : ℝ))]
 
+/-- The half-turn witness lies strictly inside the critical interval, already for n ≥ 16. -/
+theorem full_pass_witness_below_endpoint {n : ℕ} (hn : 16 ≤ n) :
+    Real.sqrt n * angleRate n (Real.pi / n) < 2 * Real.pi := by
+  let θ := Real.pi / n
+  let β := Real.sqrt ((n : ℝ)-1) * Real.tan θ
+  have hn' : (16 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn₀ : 0 < (n : ℝ) := by positivity
+  have hθ : 0 < θ := by dsimp [θ]; positivity
+  have hθ' : θ < Real.pi/2 := div_lt_div_of_pos_left Real.pi_pos (by norm_num) (by linarith)
+  have hcos := Real.cos_pos_of_mem_Ioo ⟨(by linarith [Real.pi_pos]), hθ'⟩
+  have ht := Real.tan_pos_of_pos_of_lt_pi_div_two hθ hθ'
+  have hβ : 0 < β := mul_pos (Real.sqrt_pos.mpr (by linarith)) ht
+  have hs₀ := Real.sin_nonneg_of_nonneg_of_le_pi hθ.le (by linarith [Real.pi_pos] : θ ≤ Real.pi)
+  have hsin := pow_le_pow_left₀ hs₀ (Real.sin_le hθ.le) 2
+  have hpi : Real.pi^2 ≤ n := (pow_le_pow_left₀ Real.pi_pos.le Real.pi_lt_four.le 2).trans (by simpa only [show (4 : ℝ)^2 = 16 by norm_num] using hn')
+  have hθsq : θ^2 ≤ 1 / (n : ℝ) := by
+    dsimp only [θ]
+    rw [div_pow, div_le_div_iff₀ (by positivity) hn₀]
+    nlinarith [mul_le_mul_of_nonneg_right hpi hn₀.le]
+  have hsqrt : Real.sqrt ((n : ℝ)-1) ≤ Real.sqrt n * Real.cos θ := by
+    apply (sq_le_sq₀ (Real.sqrt_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) hcos.le)).mp
+    rw [Real.sq_sqrt (by linarith), mul_pow, Real.sq_sqrt hn₀.le]
+    have h := mul_le_mul_of_nonneg_left (hsin.trans hθsq) hn₀.le
+    rw [mul_one_div_cancel hn₀.ne'] at h
+    nlinarith [congrArg ((n : ℝ) * ·) (Real.sin_sq_add_cos_sq θ)]
+  have hbnd : Real.sqrt n * β ≤ Real.pi := by
+    have hθn : (n : ℝ) * θ = Real.pi := by dsimp [θ]; field_simp
+    calc
+      _ ≤ Real.sqrt n * ((Real.sqrt n * Real.cos θ) * Real.tan θ) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hsqrt ht.le) (Real.sqrt_nonneg _)
+      _ = (Real.sqrt n)^2 * Real.sin θ := by
+        rw [Real.tan_eq_sin_div_cos]
+        field_simp
+      _ = (n : ℝ) * Real.sin θ := by rw [Real.sq_sqrt hn₀.le]
+      _ ≤ _ := (mul_le_mul_of_nonneg_left (Real.sin_le hθ.le) hn₀.le).trans_eq hθn
+  change Real.sqrt n * (2*β / (1+β)) < _
+  rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]
+  nlinarith [mul_pos Real.pi_pos hβ]
+
 /-- The uniform numerical upper bound in (12). -/
 theorem radius_upper {m n : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) (hmn : m ≤ n) :
     radius m n ≤ min 1 (8 * Real.sqrt n / ((m : ℝ) + Real.sqrt n)) := by

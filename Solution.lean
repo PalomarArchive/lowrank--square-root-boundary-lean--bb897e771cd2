@@ -31,6 +31,12 @@ def radius (m n : ℕ) : ℝ :=
     (∀ i, 0 ≤ M i) → (∀ i, M i ≤ 1) →
     ‖shuffled m (step η M)‖ ≤ ‖mean (step η M)‖ ^ m}
 
+/-- The universal full-pass radius restricted to component Hessians with scalar mean. -/
+def scalarMeanRadius (n : ℕ) : ℝ :=
+  sSup {r ∈ Icc (0 : ℝ) 1 | ∀ η ∈ Icc 0 r, ∀ (d : ℕ) (M : Fin n → Mat d),
+    (∀ i, 0 ≤ M i) → (∀ i, M i ≤ 1) → (∃ t : ℝ, mean M = t • 1) →
+    ‖shuffled n (step η M)‖ ≤ ‖mean (step η M)‖ ^ n}
+
 /-- Learning rate giving a specified rotation angle in the regular-simplex construction. -/
 def angleRate (n : ℕ) (θ : ℝ) : ℝ :=
   let β := Real.sqrt ((n : ℝ) - 1) * Real.tan θ
@@ -134,6 +140,44 @@ theorem full_pass_asymptotic_lower {c : ℝ} (hc : c < 1 / 3) :
 theorem full_pass_asymptotic_upper {c : ℝ} (hc : 2 * Real.pi < c) :
     ∀ᶠ n : ℕ in atTop, Real.sqrt n * radius n n < c :=
   SquareRootBoundary.Simplex.full_pass_eventual_upper hc
+
+/-- A larger unconditional constant obtained by summing even and odd centered degrees. -/
+theorem improved_full_pass_asymptotic_lower {c : ℝ} (hc : c < Real.sqrt ((5 - Real.sqrt 17) / 4)) :
+    ∀ᶠ n : ℕ in atTop, c < Real.sqrt n * radius n n :=
+  SquareRootBoundary.FullPass.scaled_radius_lower hc
+
+/-- Two uniform spectral gaps for the cosine of a Hermitian Gaussian series. -/
+theorem gaussian_cosine_gaps {q : ℝ} (hq : 0 ≤ q) (hqπ : q < Real.pi ^ 2) :
+    ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ {n d : ℕ} (Y : Fin n → Mat d),
+      (∀ i, IsSelfAdjoint (Y i)) → (∑ i, Y i ^ 2) ≤ q • (1 : Mat d) →
+      let G := ∫ x : Fin n → ℝ, cfc Real.cos (∑ i, x i • Y i)
+        ∂MeasureTheory.Measure.pi (fun _ : Fin n ↦ ProbabilityTheory.gaussianReal 0 1)
+      a • (∑ i, Y i ^ 2) ≤ 1 - G ∧ b • (1 : Mat d) ≤ 1 + G :=
+  SquareRootBoundary.FullPass.gaussian_cosine_gaps hq hqπ
+
+/-- A finite, dimension-independent full-pass guarantee from the centered expansion. -/
+theorem full_pass_finite_lower {n : ℕ} (hn : 2 ≤ n) {η : ℝ} (hη : 0 ≤ η)
+    (hs : η ≤ let a := Real.sqrt ((5 - Real.sqrt 17) / 4); a / (Real.sqrt n + 2 + a)) :
+    ∀ (d : ℕ) (M : Fin n → Mat d), (∀ i, 0 ≤ M i) → (∀ i, M i ≤ 1) →
+      ‖shuffled n (step η M)‖ ≤ ‖mean (step η M)‖ ^ n :=
+  SquareRootBoundary.FullPass.comparison_finite_parity hn hη hs
+
+/-- The full subcritical interval and exact sharp limit for noncommuting families with scalar mean. -/
+theorem scalar_mean_full_pass_sharp :
+    (∀ c ∈ Ioo (0 : ℝ) (2 * Real.pi), ∀ᶠ n : ℕ in atTop,
+      ∀ η ∈ Icc (0 : ℝ) (c / Real.sqrt n), ∀ (d : ℕ) (M : Fin n → Mat d),
+      (∀ i, 0 ≤ M i) → (∀ i, M i ≤ 1) → (∃ t : ℝ, mean M = t • 1) →
+        ‖shuffled n (step η M)‖ ≤ ‖mean (step η M)‖ ^ n) ∧
+    Tendsto (fun n : ℕ ↦ Real.sqrt n * scalarMeanRadius n) atTop (𝓝 (2 * Real.pi)) :=
+  ⟨fun _ h ↦ SquareRootBoundary.FullPass.scalar_mean_subcritical h.1 h.2,
+    SquareRootBoundary.FullPass.scalar_mean_radius_limit⟩
+
+/-- Every population size at least sixteen has a strict simplex violation inside the critical interval. -/
+theorem critical_interval_failure {n : ℕ} (hn : 16 ≤ n) :
+    ∃ η ∈ Ioo (0 : ℝ) (2 * Real.pi / Real.sqrt n), ∃ M : Fin n → Mat n,
+      (∀ i, 0 ≤ M i ∧ M i ≤ 1) ∧ mean M = (1/2 : ℝ) • 1 ∧
+        ‖mean (step η M)‖ ^ n < ‖shuffled n (step η M)‖ :=
+  SquareRootBoundary.FullPass.critical_interval_failure hn
 
 end
 end ShuffledRate

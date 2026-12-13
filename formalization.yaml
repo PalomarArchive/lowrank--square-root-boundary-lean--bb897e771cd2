@@ -26,7 +26,10 @@ status:
     stated sufficient rate for every admissible m and n. The proofs give both
     sides of the partial-pass and full-pass radius estimates, exact radii for
     one and two updates, a strict regular-simplex counterexample in dimension n,
-    and the asymptotic bounds with constants one third and two pi.
+    and a full-pass lower limit of at least sqrt((5 - sqrt(17))/4) and upper limit
+    of at most two pi. For families with scalar mean, the sharp limit equals two
+    pi. For arbitrary mean the proof currently assumes the finite shuffle estimate
+    and the Gaussian gap with general positive drift.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -115,4 +118,29 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For every c greater than 2 pi, the scaled full-pass radius is eventually less than c."
+    - source: "Even and odd terms of the centered full-pass expansion"
+      lean: "ShuffledRate.improved_full_pass_asymptotic_lower"
+      module: "Solution"
+      status: "proved"
+      note: "The unconditional coefficient is sqrt((5 - sqrt(17))/4)."
+    - source: "Gaussian comparison on the low spectral subspace"
+      lean: "ShuffledRate.gaussian_cosine_gaps"
+      module: "Solution"
+      status: "proved"
+      note: "Both deficits are bounded below uniformly in the Gaussian series dimension for q < pi squared."
+    - source: "Finite full-pass guarantee from the centered expansion"
+      lean: "ShuffledRate.full_pass_finite_lower"
+      module: "Solution"
+      status: "proved"
+      note: "Every n ≥ 2 and every step up to a/(sqrt(n)+2+a) are covered, for a = sqrt((5−sqrt(17))/4)."
+    - source: "Sharp full-pass constant restricted to families with scalar arithmetic mean"
+      lean: "ShuffledRate.scalar_mean_full_pass_sharp"
+      module: "Solution"
+      status: "proved"
+      note: "All dimensions and noncommuting PSD contractions with scalar mean are included. The scaled radius for this class tends to two pi."
+    - source: "Location of the finite simplex violation in the critical full-pass interval"
+      lean: "ShuffledRate.critical_interval_failure"
+      module: "Solution"
+      status: "proved"
+      note: "Every n ≥ 16 admits a strict violation with mean I/2 at a positive step strictly below 2 pi/sqrt(n)."
 acknowledgements: "Mathematical source by Yimin Zhong and Jiaxin Zhou. Yimin Zhong directed the project. OpenAI Codex implemented the Lean formalization with mathlib. The comparator workflow is adapted from the PalomarRegistry template."

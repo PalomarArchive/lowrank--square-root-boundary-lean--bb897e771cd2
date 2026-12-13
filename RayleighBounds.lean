@@ -56,6 +56,14 @@ theorem nonneg_of_ray {d : ℕ} {A : Mat d} (ha : IsSelfAdjoint A)
   simpa only [op, Matrix.toEuclideanCLM_toLp, EuclideanSpace.inner_toLp_toLp,
     dotProduct_comm (A *ᵥ x)] using hh
 
+/-- The Rayleigh quotient of a positive Gram matrix is its squared action norm. -/
+theorem square_action {d : ℕ} (A : Mat d) (v : Vec d) :
+    ‖op A v‖ ^ 2 = (rayleigh v (star A * A)).re := by
+  change ‖op A v‖ ^ 2 = (inner ℂ v (op (star A * A) v)).re
+  rw [map_mul, map_star, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right]
+  exact norm_sq_eq_re_inner (𝕜 := ℂ) _
+
 /-- Cauchy–Schwarz with the two endpoint vectors kept explicit. -/
 theorem two_endpoints {d : ℕ} (P Y Q : Mat d) (v : Vec d) {c : ℝ} (hY : ‖Y‖ ≤ c) :
     ‖rayleigh v (star P * Y * Q)‖ ≤

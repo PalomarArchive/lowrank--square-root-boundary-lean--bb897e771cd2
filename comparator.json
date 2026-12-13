@@ -12,7 +12,12 @@
     "ShuffledRate.universal_radius_upper",
     "ShuffledRate.first_axis_crossing",
     "ShuffledRate.full_pass_asymptotic_lower",
-    "ShuffledRate.full_pass_asymptotic_upper"
+    "ShuffledRate.full_pass_asymptotic_upper",
+    "ShuffledRate.improved_full_pass_asymptotic_lower",
+    "ShuffledRate.gaussian_cosine_gaps",
+    "ShuffledRate.full_pass_finite_lower",
+    "ShuffledRate.scalar_mean_full_pass_sharp",
+    "ShuffledRate.critical_interval_failure"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -24,7 +24,9 @@ For $3\leq m\leq n$, let $\beta=\sqrt{n-1}\tan(\pi/m)$. If $\beta\leq1$, the sim
 
 For $2\leq m\leq n$, let $\theta_{\star}$ be the unique angle in $(\pi/(2m),\pi/(m+1))$ with $\cos(m\theta_{\star})/\cos^m(\theta_{\star})=-1$. Writing $b_{\star}=\sqrt{n-1}\tan\theta_{\star}$, the crossing theorem gives $\eta_{\star}(m,n)\leq 2b_{\star}/(1+b_{\star})$. This improves the cap $1$ exactly when $b_{\star}\lt 1$. For $m\geq3$ with a feasible half-turn ($\beta\leq1$), it also strictly improves the half-turn bound $2\beta/(1+\beta)$, since $\theta_{\star}\lt \pi/m$. For example, at $m=2,n=3$ the crossing bound is $4/3$ and the exact radius is $1$. [First-crossing theorem](SharpRadius.lean)
 
-The scaled full-pass radius has lower limit at least $1/3$ and upper limit at most $2\pi$. [Simplex construction](SimplexObstruction.lean) · [Finite crossing and asymptotics](SharpRadius.lean)
+For arbitrary mean Hessians, the finite full-pass guarantee is $\eta_{\star}(n,n)\geq a/(\sqrt n+2+a)$ for every $n\geq2$, where $a=\sqrt{(5-\sqrt{17})/4}\approx0.468213$. The scaled universal radius has lower limit at least $a$ and upper limit at most $2\pi$. For every $n\geq16$, a simplex family with mean $I/2$ violates the comparison at some $0\lt \eta\lt 2\pi/\sqrt n$. [Finite lower bound](FullPassEvenDegrees.lean) · [Critical interval witness](FullPassScalarMean.lean)
+
+For families with scalar arithmetic mean $n^{-1}\sum_i M_i=tI$, Lean proves the exact full-pass limit $2\pi$. For each $0\lt c\lt 2\pi$, the whole interval $[0,c/\sqrt n]$ works in every dimension for all sufficiently large $n$. The individual Hessians may be noncommuting. The formal proof for arbitrary mean currently takes two estimates as hypotheses, the relative finite-shuffle correction and the Gaussian gap for a general positive drift. [Scalar-mean theorem](FullPassScalarMean.lean) · [Relative correction at zero drift](FullPassFlatCorrection.lean) · [Gaussian gap at zero drift](FullPassUndamped.lean) · [General conditional theorem](FullPassLimit.lean)
 
 ## Proof of the sufficient rate
 

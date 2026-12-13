@@ -102,6 +102,30 @@ theorem spectral_scale {n d : ℕ} (hn : 0 < n) (hd : 0 < d) {η : ℝ}
       exact ⟨_, hleast.1, rfl⟩
     exact (Real.le_norm_self _).trans (spectrum.norm_le_norm_of_mem hmem)
 
+/-- Interval comparison for all positive coefficients below a threshold gives the
+corresponding eventual strict lower bounds on the scaled universal radius. -/
+theorem scaled_interval_lower {P : ℕ → ℝ → Prop} {b : ℝ} (hb : 0 < b)
+    (h : ∀ c ∈ Ioo (0 : ℝ) b, ∀ᶠ n : ℕ in atTop,
+      ∀ η ∈ Icc (0 : ℝ) (c / Real.sqrt n), P n η) {a : ℝ} (ha : a < b) :
+    ∀ᶠ n : ℕ in atTop, a < Real.sqrt n * sSup {r ∈ Icc (0 : ℝ) 1 | ∀ η ∈ Icc 0 r, P n η} := by
+  obtain ⟨c, hc, hcb⟩ := exists_between (max_lt ha hb)
+  have hc0 := (le_max_right a 0).trans_lt hc
+  have hs : Tendsto (fun n : ℕ ↦ Real.sqrt n) atTop atTop :=
+    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [h c ⟨hc0, hcb⟩, hs.eventually_ge_atTop c] with n hn hnc
+  have hs' := hc0.trans_le hnc
+  have hrad : c / Real.sqrt n ≤ sSup {r ∈ Icc (0 : ℝ) 1 | ∀ η ∈ Icc 0 r, P n η} := by
+    apply le_csSup (show BddAbove _ from ⟨1, fun r hr ↦ hr.1.2⟩)
+    exact ⟨⟨div_nonneg hc0.le hs'.le, (div_le_one hs').mpr hnc⟩, hn⟩
+  exact ((le_max_left a 0).trans_lt hc).trans_le
+    (by simpa only [mul_comm] using (div_le_iff₀ hs').mp hrad)
+
+theorem scaled_radius_lower_of_comparison {b : ℝ} (hb : 0 < b)
+    (h : ∀ c ∈ Ioo (0 : ℝ) b, ∀ᶠ n : ℕ in atTop,
+      ∀ η ∈ Icc (0 : ℝ) (c / Real.sqrt n), Comparison n n η) {a : ℝ} (ha : a < b) :
+    ∀ᶠ n : ℕ in atTop, a < Real.sqrt n * radius n n :=
+  scaled_interval_lower hb h ha
+
 /-- Asymptotic lower half of (59) for the universal full-pass radius. -/
 theorem full_pass_eventual_lower {c : ℝ} (hc : c < 1 / 3) :
     ∀ᶠ n : ℕ in atTop, c < Real.sqrt n * radius n n := by

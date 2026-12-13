@@ -18,6 +18,25 @@ import all LearningRate
 import all SimplexObstruction
 import all SharpRadius
 import all SamplingComparison
+import all FullPassVariance
+import all FullPassCosine
+import all FullPassGaussian
+import all FullPassMoments
+import all FullPassEvolution
+import all FullPassDrift
+import all FullPassCycles
+import all FullPassHeat
+import all FullPassCoercivity
+import all FullPassLimit
+import all FullPassUndamped
+import all FullPassEvenDegrees
+import all FullPassCenteredCoefficients
+import all FullPassMultiplicity
+import all FullPassGaussianExpansion
+import all FullPassCollisionMass
+import all FullPassCoefficientError
+import all FullPassFlatCorrection
+import all FullPassScalarMean
 import all SquareRootBoundary
 import all Solution
 import Lean.Util.CollectAxioms
@@ -35,7 +54,12 @@ run_cmd do
     `MarkedExpansion, `GapCounting, `WordFactors, `CenteredWords,
     `QuadraticEnergy, `RayleighBounds, `EndpointEstimate, `QuadraticTerm,
     `DegreeBounds, `RelativeRemainder, `LearningRate, `SimplexObstruction,
-    `SharpRadius, `SamplingComparison, `SquareRootBoundary, `Solution]
+    `SharpRadius, `SamplingComparison, `FullPassVariance, `FullPassCosine, `FullPassGaussian,
+    `FullPassMoments, `FullPassEvolution, `FullPassDrift, `FullPassCycles,
+    `FullPassHeat, `FullPassCoercivity, `FullPassLimit, `FullPassUndamped, `FullPassEvenDegrees,
+    `FullPassCenteredCoefficients, `FullPassMultiplicity, `FullPassGaussianExpansion,
+    `FullPassCollisionMass, `FullPassCoefficientError, `FullPassFlatCorrection, `FullPassScalarMean,
+    `SquareRootBoundary, `Solution]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut count : Nat := 0
   for (name, _) in env.constants.toList do

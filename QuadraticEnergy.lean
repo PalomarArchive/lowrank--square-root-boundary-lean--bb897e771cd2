@@ -196,18 +196,17 @@ theorem quadratic_energy_bounds {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
     rw [gapSum_const hn hm, smul_smul] at hJ
     exact hJ.trans (smul_le_smul_of_nonneg_right hc zero_le_one)
 
-/-- The relative remainder estimate is sufficient to finish the normalized comparison.
-Here the remainder refers to the concrete shuffled mean and the quadratic correction (23). -/
-theorem comparison_of_remainder {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
+/-- Converting a relative remainder estimate to a norm comparison at any budget up to one. -/
+theorem comparison_of_remainder_at_budget {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
     {B : Mat d} {X : Fin n → Mat d} {δ : ℝ} (hb : 0 ≤ B) (hb' : B ≤ 1)
     (hx : ∀ i, IsSelfAdjoint (X i)) (hδ : ∀ i, ‖X i‖ ≤ δ)
-    (hΘ : (m : ℝ) ^ 2 * δ ^ 2 / n ≤ 1 / 9)
+    {u : ℝ} (hu : u ≤ 1) (hΘ : (m : ℝ) ^ 2 * δ ^ 2 / n ≤ u)
     (hrem :
       let J := energy m B X
       let R := shuffled m (fun i ↦ B + X i) - B ^ m + quadratic m B X
       (-J ≤ R ∧ R ≤ J)) :
     let U := shuffled m (fun i ↦ B + X i)
-    (-((1 / 9 : ℝ) • (1 : Mat d)) ≤ U ∧ U ≤ 1 ∧ ‖U‖ ≤ 1) := by
+    (-(u • (1 : Mat d)) ≤ U ∧ U ≤ 1 ∧ ‖U‖ ≤ 1) := by
   let U := shuffled m (fun i ↦ B + X i)
   let J := energy m B X
   let K := quadratic m B X
@@ -228,11 +227,11 @@ theorem comparison_of_remainder {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
       simpa only [one_smul] using smul_le_smul_of_nonneg_right
         (show Θ / 4 ≤ 1 by dsimp [Θ]; linarith) hD)) _
     _ = 1 := sub_add_cancel _ _
-  have htwo : J + J ≤ (1 / 9 : ℝ) • 1 := calc
+  have htwo : J + J ≤ u • 1 := calc
     J + J ≤ (Θ / 2) • 1 + (Θ / 2) • 1 := add_le_add hj hj
     _ = Θ • 1 := by rw [← add_smul]; congr 1; ring
     _ ≤ _ := smul_le_smul_of_nonneg_right hΘ zero_le_one
-  have hlower : -((1 / 9 : ℝ) • (1 : Mat d)) ≤ U := calc
+  have hlower : -(u • (1 : Mat d)) ≤ U := calc
     _ ≤ -(J + J) := neg_le_neg htwo
     _ = -J + -J := by abel
     _ ≤ (U - B ^ m + K) + -K := add_le_add hrem.1 (neg_le_neg hK)
@@ -242,8 +241,23 @@ theorem comparison_of_remainder {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
     have hh : IsSelfAdjoint (1 - U) := IsSelfAdjoint.of_nonneg (sub_nonneg.mpr hupper)
     simpa only [sub_sub_cancel] using (IsSelfAdjoint.one (R := Mat d)).sub hh
   refine ⟨hlower, hupper, norm_le_of_order hsa zero_le_one ?_ (by simpa using hupper)⟩
-  exact (neg_le_neg (smul_le_smul_of_nonneg_right (by norm_num : (1 / 9 : ℝ) ≤ 1)
+  exact (neg_le_neg (smul_le_smul_of_nonneg_right hu
     (zero_le_one : (0 : Mat d) ≤ 1))).trans hlower
+
+
+/-- The relative remainder estimate is sufficient to finish the normalized comparison.
+Here the remainder refers to the concrete shuffled mean and the quadratic correction (23). -/
+theorem comparison_of_remainder {m n d : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
+    {B : Mat d} {X : Fin n → Mat d} {δ : ℝ} (hb : 0 ≤ B) (hb' : B ≤ 1)
+    (hx : ∀ i, IsSelfAdjoint (X i)) (hδ : ∀ i, ‖X i‖ ≤ δ)
+    (hΘ : (m : ℝ) ^ 2 * δ ^ 2 / n ≤ 1 / 9)
+    (hrem :
+      let J := energy m B X
+      let R := shuffled m (fun i ↦ B + X i) - B ^ m + quadratic m B X
+      (-J ≤ R ∧ R ≤ J)) :
+    let U := shuffled m (fun i ↦ B + X i)
+    (-((1 / 9 : ℝ) • (1 : Mat d)) ≤ U ∧ U ≤ 1 ∧ ‖U‖ ≤ 1) :=
+  comparison_of_remainder_at_budget hm hmn hb hb' hx hδ (by norm_num) hΘ hrem
 
 end
 end SquareRootBoundary.Energy

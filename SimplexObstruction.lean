@@ -321,12 +321,11 @@ private theorem angle_pos_lt {k : ℕ} (hk : 2 < k) :
   have hk' : (2 : ℝ) < k := by exact_mod_cast hk
   exact ⟨by positivity, div_lt_div_of_pos_left Real.pi_pos (by norm_num) hk'⟩
 
-/-- Proposition 3.1 and its consequence for the universal radius. -/
-theorem half_turn {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n) :
+/-- The simplex Hessians themselves give a strict violation at the half-turn. -/
+theorem half_turn_witness {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n) :
     let θ := Real.pi / m
     let A := step (angleRate n θ) (hessian (n := n))
-    (Real.cos θ)⁻¹ ^ m * ‖mean A‖ ^ m ≤ ‖shuffled m A‖ ∧
-      ¬ Comparison m n (angleRate n θ) ∧ radius m n ≤ angleRate n θ := by
+    (Real.cos θ)⁻¹ ^ m * ‖mean A‖ ^ m ≤ ‖shuffled m A‖ ∧ ‖mean A‖ ^ m < ‖shuffled m A‖ := by
   let θ := Real.pi / (m : ℝ)
   obtain ⟨hθ, hu⟩ := angle_pos_lt hm
   have hc := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hu⟩
@@ -342,9 +341,22 @@ theorem half_turn {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n) :
   have hp : 1 < (Real.cos θ)⁻¹ ^ m := one_lt_pow₀ (one_lt_inv_iff₀.mpr ⟨hc, hc1⟩) (by omega)
   have ha : |(phase (Real.tan θ) m).re| = (Real.cos θ)⁻¹ ^ m := by
     rw [he, abs_neg, abs_of_pos (by positivity)]
-  have hf := comparison_fails (by omega : 1 < n) hmn ht.le (ha.symm ▸ hp)
-  exact ⟨ha ▸ norm_ratio_bound (by omega) hmn (Real.tan θ) ht.le, hf,
-    radius_le_of_failure (by unfold angleRate rate; positivity) hf⟩
+  exact ⟨ha ▸ norm_ratio_bound (by omega) hmn (Real.tan θ) ht.le,
+    hessian_fails (by omega) hmn ht.le (ha.symm ▸ hp)⟩
+
+/-- Proposition 3.1 and its consequence for the universal radius. -/
+theorem half_turn {m n : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n) :
+    let θ := Real.pi / m
+    let A := step (angleRate n θ) (hessian (n := n))
+    (Real.cos θ)⁻¹ ^ m * ‖mean A‖ ^ m ≤ ‖shuffled m A‖ ∧
+      ¬ Comparison m n (angleRate n θ) ∧ radius m n ≤ angleRate n θ := by
+  obtain ⟨hratio, hbad⟩ := half_turn_witness hm hmn
+  have hf : ¬ Comparison m n (angleRate n (Real.pi / m)) := fun h ↦
+    hbad.not_ge (h n hessian (fun i ↦ (hessian_admissible (by omega) i).1)
+      (fun i ↦ (hessian_admissible (by omega) i).2))
+  obtain ⟨hθ, hθu⟩ := angle_pos_lt (show 2 < m by omega)
+  have ht := Real.tan_pos_of_pos_of_lt_pi_div_two hθ hθu
+  exact ⟨hratio, hf, radius_le_of_failure (by unfold angleRate rate; positivity) hf⟩
 
 /-- A smaller explicit obstruction. At `θ = π/(m+1)` the axis coefficient is `-sec(θ)^(m-1)`. -/
 theorem before_half_turn {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n) :
