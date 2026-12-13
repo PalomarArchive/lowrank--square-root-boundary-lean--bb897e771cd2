@@ -20,11 +20,19 @@ where $\rho=\|G\|$. In positive dimension this equals $1-\eta\lambda_{\min}(n^{-
 | One or two updates | $\eta_*(m,n)=1$ |
 | Full pass, $n\geq16$ | $1/(3\sqrt n+1)\leq\eta_*(n,n)\leq 2b_n/(1+b_n)$, where $b_n=\sqrt{n-1}\tan(\pi/n)$ |
 
-At the upper endpoint of the full-pass bracket, explicit matrices of dimension $n$ give a norm ratio of at least $\sec^n(\pi/n)>1$. For a general pass length the first negative crossing on the simplex axis gives a smaller finite upper bound. The scaled full-pass radius has lower limit at least $1/3$ and upper limit at most $2\pi$. The optimal leading constant remains open. [Simplex construction](SimplexObstruction.lean) · [Finite crossing and asymptotics](SharpRadius.lean)
+For $3\leq m\leq n$, let $\beta=\sqrt{n-1}\tan(\pi/m)$. If $\beta\leq1$, the simplex Hessians in dimension $n$ violate the norm comparison at $\eta=2\beta/(1+\beta)\in(0,1]$. Their norm ratio is at least $\sec^m(\pi/m)>1$. For a full pass ($m=n$), every $n\geq16$ meets the feasibility condition. [Simplex construction](SimplexObstruction.lean)
+
+For $2\leq m\leq n$, let $\theta_*$ be the unique angle in $(\pi/(2m),\pi/(m+1))$ with $\cos(m\theta_*)/\cos^m(\theta_*)=-1$. Writing $b_*=\sqrt{n-1}\tan\theta_*$, the crossing theorem gives $\eta_*(m,n)\leq 2b_* /(1+b_*)$. This improves the cap $1$ exactly when $b_*<1$. For $m\geq3$ with a feasible half-turn ($\beta\leq1$), it also strictly improves the half-turn bound $2\beta/(1+\beta)$, since $\theta_*<\pi/m$. For example, at $m=2,n=3$ the crossing bound is $4/3$ and the exact radius is $1$. [First-crossing theorem](SharpRadius.lean)
+
+The scaled full-pass radius has lower limit at least $1/3$ and upper limit at most $2\pi$. [Simplex construction](SimplexObstruction.lean) · [Finite crossing and asymptotics](SharpRadius.lean)
 
 ## Proof of the sufficient rate
 
 The proof expands the actual sampled product around its mean, keeping every intervening power of the mean. After separating the quadratic term, centering eliminates singleton labels from each higher-degree word. Estimates at the two ends of the word bound the remainder in both Loewner directions by the same positive quadratic energy. For $n\geq3$, the cubic coefficient is at most $2/(3\sqrt n)$ and the sum of the higher coefficients is at most $7/12$. Their total is at most $59/60$. [Product expansion](MarkedExpansion.lean) · [Quadratic identity](QuadraticTerm.lean) · [Endpoint estimate](EndpointEstimate.lean) · [Relative remainder](RelativeRemainder.lean)
+
+## Contributions
+
+Yimin Zhong directed the formalization. OpenAI Codex implemented the Lean proofs and the independent Palomar statements. The source results are by Yimin Zhong and Jiaxin Zhou.
 
 ## Verification
 

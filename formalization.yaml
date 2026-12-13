@@ -4,9 +4,10 @@ project:
   description: >-
     Order-sharp, dimension-independent learning rates for the norm of the mean
     product when sampling positive contraction updates without replacement.
-    The proofs cover every partial pass and construct regular-simplex families
-    that violate the comparison at full-pass steps of order one over square root n.
-  authors: ["Yimin Zhong (project direction)", "OpenAI Codex (Lean implementation)"]
+    The proofs cover every partial pass. For 3 ≤ m ≤ n the simplex witness gives
+    a strict violation at a step in (0,1] if sqrt(n−1) tan(pi/m) ≤ 1.
+    Every full pass m = n with n ≥ 16 satisfies this condition.
+  authors: ["Yimin Zhong"]
   license: "Apache-2.0"
   responsible_maintainers: ["Yimin Zhong"]
 classification:
@@ -39,7 +40,7 @@ automation:
         wall_time: "approximately one development session"
         spend_usd: "not tracked"
         hardware: "local development machine"
-      prompting_notes: "Formalize the step-size boundary and emphasize sharp learning rates."
+      prompting_notes: "Yimin Zhong directed the project. OpenAI Codex implemented the Lean proofs and independent Palomar statements."
   spend_usd: "not tracked"
   notes: "The project owner supplied the mathematical source, research focus, and release instructions."
 fidelity:
@@ -48,8 +49,10 @@ fidelity:
     a geometric series, using the same quadratic endpoint energy as the source.
     Positive dimensions use the smallest point of the real spectrum to express
     the contraction scale. The norm formulation also holds in dimension zero.
-    Additional results give unit radius for one or two updates and a tighter
-    finite upper bound at the first negative simplex-axis crossing.
+    The first negative simplex-axis crossing applies for 2 ≤ m ≤ n. Its bound
+    2b/(1+b), with b = sqrt(n−1) tan(theta), improves the cap 1 exactly when
+    b < 1. For 3 ≤ m ≤ n with sqrt(n−1) tan(pi/m) ≤ 1 it strictly improves
+    the half-turn upper bound, since the crossing angle is smaller than pi/m.
 review:
   status: "self-assessed"
   reviewers: []
@@ -96,7 +99,7 @@ alignment:
       lean: "ShuffledRate.simplex_counterexample"
       module: "Solution"
       status: "proved"
-      note: "The explicit step gives a strict failure using n concrete PSD contractions of dimension n."
+      note: "For 3 ≤ m ≤ n and beta = sqrt(n−1) tan(pi/m) ≤ 1, the step 2 beta/(1+beta) belongs to (0,1] and gives a strict violation in dimension n. Full passes with n ≥ 16 satisfy the hypothesis."
     - source: "Theorem 1.2, upper bound in (12)"
       lean: "ShuffledRate.universal_radius_upper"
       module: "Solution"
@@ -106,10 +109,10 @@ alignment:
       lean: "ShuffledRate.first_axis_crossing"
       module: "Solution"
       status: "proved"
-      note: "The unique negative crossing in the stated interval bounds the universal radius from above."
+      note: "For 2 ≤ m ≤ n there is a unique crossing between pi/(2m) and pi/(m+1). The resulting upper bound improves the cap 1 when sqrt(n−1) tan(theta) < 1."
     - source: "Theorem 1.2, full-pass upper bound and (59)"
       lean: "ShuffledRate.full_pass_asymptotic_upper"
       module: "Solution"
       status: "proved"
       note: "For every c greater than 2 pi, the scaled full-pass radius is eventually less than c."
-acknowledgements: "Mathematical source by Yimin Zhong and Jiaxin Zhou. Built with Lean and mathlib. The comparator workflow is adapted from the PalomarRegistry template."
+acknowledgements: "Mathematical source by Yimin Zhong and Jiaxin Zhou. Yimin Zhong directed the project. OpenAI Codex implemented the Lean formalization with mathlib. The comparator workflow is adapted from the PalomarRegistry template."
